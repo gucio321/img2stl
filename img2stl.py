@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
+import argparse
 import bpy
 import bmesh
 import os
 
 # --- CONFIGURATION ---
 parser = argparse.ArgumentParser(prog="img2stl")
-parser.add_argument("-i", "--image", type=str, required=True, help="Path to the input image file")
+parser.add_argument("-i", "--input", type=str, required=True, help="Path to the input image file")
 parser.add_argument("-o", "--output", type=str, required=True, help="Path to save the output STL file")
 args = parser.parse_args()
-print(args)
-os.exit(0)
-image_path = "/absolute/path/to/your/image.png"  # Change this!
-max_displacement_mm = 2.0                        # Max depth for black
-plane_size = 100.0                               # Size of the plane in mm
+image_path = os.path.abspath(os.getcwd()) + "/" + args.input  # Change this!
+base_thickness_mm = 2.0
+max_displacement_mm = 10.0                        # Max depth for black
+plane_size = 50.0                               # Size of the plane in mm
 subdivisions = 500                               # Subdivision resolution
 
 # --- CLEAN SCENE ---
@@ -56,8 +56,8 @@ bpy.context.view_layer.objects.active = plane
 bpy.ops.object.modifier_apply(modifier="Displace")
 
 # --- EXPORT AS STL ---
-export_path = bpy.path.abspath("//engraved_output.stl")
-bpy.ops.export_mesh.stl(filepath=export_path, use_selection=True)
+export_path = args.output
+bpy.ops.wm.stl_export(filepath=export_path)
 
 print(f"Exported to: {export_path}")
 
